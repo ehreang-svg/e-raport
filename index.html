@@ -1,0 +1,1418 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Raport MI - MIS Miftahul Mubtadiin</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* UI Font */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 3px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Print Sheet A4 Simulation */
+        .a4-page {
+            width: 210mm;
+            min-height: 297mm;
+            height: 297mm;
+            background: white;
+            margin: 0 auto 24px auto;
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+            position: relative;
+            overflow: hidden;
+            box-sizing: border-box;
+            color: #000;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        /* Diagonal Watermark Layer (dipertahankan) */
+        .watermark-layer {
+            position: absolute;
+            inset: -50%;
+            width: 200%;
+            height: 200%;
+            pointer-events: none;
+            z-index: 0;
+            display: flex;
+            flex-wrap: wrap;
+            align-content: flex-start;
+            justify-content: center;
+            transform: rotate(-32deg);
+            user-select: none;
+        }
+        .watermark-text {
+            font-family: 'Times New Roman', Times, serif;
+            font-weight: 700;
+            color: rgba(0, 0, 0, 0.045);
+            font-size: 20px;
+            padding: 22px 26px;
+            white-space: nowrap;
+            letter-spacing: 1px;
+        }
+
+        /* Center Kemenag Logo Watermark */
+        .watermark-logo-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 320px;
+            height: 320px;
+            pointer-events: none;
+            z-index: 0;
+            opacity: 0.08;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            user-select: none;
+        }
+
+        /* Raport Tables */
+        .raport-content {
+            position: relative;
+            z-index: 1;
+            flex: 1;
+        }
+        .raport-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .raport-table th,
+        .raport-table td {
+            border: 1px solid #000;
+            padding: 3px 5px;
+            vertical-align: middle;
+        }
+        .raport-table th {
+            text-align: center;
+            font-weight: bold;
+            background-color: #f8fafc;
+        }
+
+        /* Header Double Border */
+        .kop-divider {
+            border-top: 2.5px solid #000;
+            border-bottom: 1px solid #000;
+            height: 3px;
+            margin-top: 6px;
+            margin-bottom: 10px;
+        }
+
+        /* Exact Print Styling */
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 0mm;
+            }
+            html, body, main {
+                width: 210mm !important;
+                height: auto !important;
+                min-height: 0 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                overflow: visible !important;
+                display: block !important;
+                background: white !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            #preview-panel,
+            .preview-wrapper {
+                display: block !important;
+                width: 210mm !important;
+                height: auto !important;
+                padding: 0 !important;
+                margin: 0 !important;
+                background: white !important;
+                overflow: visible !important;
+            }
+            .preview-scale-container {
+                transform: none !important;
+                width: 210mm !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            .a4-page {
+                margin: 0 !important;
+                box-shadow: none !important;
+                border: none !important;
+                page-break-after: always;
+                break-after: page;
+                width: 210mm !important;
+                height: 297mm !important;
+                min-height: 297mm !important;
+                overflow: hidden !important;
+            }
+            .a4-page:last-child {
+                page-break-after: auto;
+                break-after: auto;
+            }
+            .watermark-logo-center {
+                opacity: 0.09 !important;
+            }
+            .raport-table th {
+                background-color: #f1f5f9 !important;
+            }
+        }
+    </style>
+</head>
+<body class="h-screen flex flex-col overflow-hidden text-slate-800">
+
+    <!-- Top Navigation Bar (Hidden on Print) -->
+    <header class="no-print bg-emerald-800 text-white px-4 py-2.5 shadow-md flex flex-wrap items-center justify-between gap-2 z-20 shrink-0">
+        <div class="flex items-center gap-3">
+            <div class="w-9 h-9 bg-white rounded-lg p-1 flex items-center justify-center shadow-sm" id="header-logo-mini">
+                <!-- Default mini SVG injected by JS -->
+            </div>
+            <div>
+                <h1 class="font-bold text-sm sm:text-base leading-tight tracking-tight">E-Raport MI</h1>
+                <p class="text-[11px] text-emerald-100 leading-tight">MIS Miftahul Mubtadiin &bull; Format Presisi A4 (2 Halaman)</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+            <!-- Mobile View Switcher -->
+            <div class="flex lg:hidden bg-emerald-900/60 rounded-lg p-0.5 text-xs font-medium">
+                <button onclick="setMobileView('editor')" id="btn-view-editor" class="px-3 py-1.5 rounded-md bg-white text-emerald-900 shadow-sm">Editor</button>
+                <button onclick="setMobileView('preview')" id="btn-view-preview" class="px-3 py-1.5 rounded-md text-emerald-100 hover:text-white">Pratinjau</button>
+            </div>
+
+            <!-- Zoom Controls (Desktop) -->
+            <div class="hidden sm:flex items-center gap-1 bg-emerald-900/50 rounded-lg px-2 py-1 text-xs">
+                <button onclick="adjustZoom(-0.1)" class="hover:bg-emerald-700 w-6 h-6 rounded flex items-center justify-center" title="Perkecil">-</button>
+                <span id="zoom-label" class="w-10 text-center font-medium">80%</span>
+                <button onclick="adjustZoom(0.1)" class="hover:bg-emerald-700 w-6 h-6 rounded flex items-center justify-center" title="Perbesar">+</button>
+            </div>
+
+            <button onclick="window.print()" class="bg-amber-400 hover:bg-amber-300 text-slate-900 font-semibold text-xs sm:text-sm px-3.5 py-2 rounded-lg shadow flex items-center gap-1.5 transition cursor-pointer">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
+                </svg>
+                Cetak / Simpan PDF
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="flex-1 flex overflow-hidden relative">
+
+        <!-- LEFT PANEL: Editor & Settings -->
+        <aside id="editor-panel" class="no-print w-full lg:w-[440px] xl:w-[480px] bg-white border-r border-slate-200 flex flex-col shrink-0 h-full overflow-hidden">
+            
+            <!-- Multi-Student Selector Bar -->
+            <div class="p-3 bg-slate-50 border-b border-slate-200 shrink-0">
+                <div class="flex items-center justify-between mb-1.5">
+                    <label class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Daftar Siswa</label>
+                    <span id="save-status" class="text-[11px] text-emerald-600 font-medium">Tersimpan otomatis</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <select id="student-select" onchange="selectStudent(this.value)" class="flex-1 text-xs sm:text-sm border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 font-medium truncate">
+                    </select>
+                    <button onclick="addNewStudent()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-2.5 py-1.5 rounded-lg shrink-0" title="Tambah Siswa Baru">+ Baru</button>
+                    <button onclick="deleteCurrentStudent()" class="bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-semibold px-2.5 py-1.5 rounded-lg shrink-0" title="Hapus Siswa">Hapus</button>
+                </div>
+            </div>
+
+            <!-- Editor Navigation Tabs -->
+            <div class="flex border-b border-slate-200 bg-white text-xs font-semibold shrink-0 overflow-x-auto">
+                <button onclick="switchTab('identitas')" id="tab-identitas" class="tab-btn flex-1 py-2.5 px-2 text-center border-b-2 border-emerald-600 text-emerald-700 whitespace-nowrap">Identitas</button>
+                <button onclick="switchTab('nilai')" id="tab-nilai" class="tab-btn flex-1 py-2.5 px-2 text-center border-b-2 border-transparent text-slate-500 hover:text-slate-700 whitespace-nowrap">Nilai Mapel</button>
+                <button onclick="switchTab('nonakademik')" id="tab-nonakademik" class="tab-btn flex-1 py-2.5 px-2 text-center border-b-2 border-transparent text-slate-500 hover:text-slate-700 whitespace-nowrap">Hal 2 &amp; TTD</button>
+                <button onclick="switchTab('pengaturan')" id="tab-pengaturan" class="tab-btn flex-1 py-2.5 px-2 text-center border-b-2 border-transparent text-slate-500 hover:text-slate-700 whitespace-nowrap">Pengaturan</button>
+            </div>
+
+            <!-- Scrollable Form Content -->
+            <div class="flex-1 overflow-y-auto p-4 space-y-4 text-xs sm:text-sm" id="editor-form-container">
+                
+                <!-- TAB 1: IDENTITAS -->
+                <div id="content-identitas" class="tab-content space-y-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Lengkap Siswa</label>
+                        <input type="text" id="in-nama" oninput="updateStudentField('nama', this.value)" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none uppercase">
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">NIS</label>
+                            <input type="text" id="in-nis" oninput="updateStudentField('nis', this.value)" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">NISN</label>
+                            <input type="text" id="in-nisn" oninput="updateStudentField('nisn', this.value)" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Kelas</label>
+                            <input type="text" id="in-kelas" oninput="updateStudentField('kelas', this.value)" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Fase</label>
+                            <input type="text" id="in-fase" oninput="updateStudentField('fase', this.value)" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Semester</label>
+                            <select id="in-semester" onchange="updateStudentField('semester', this.value)" class="w-full border border-slate-300 rounded-lg px-3 py-2 bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                                <option value="Ganjil">Ganjil</option>
+                                <option value="Genap">Genap</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Tahun Ajaran</label>
+                            <input type="text" id="in-tahun" oninput="updateStudentField('tahunAjaran', this.value)" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                        </div>
+                    </div>
+                    <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-lg text-xs text-emerald-800">
+                        <strong>Info:</strong> Nama Madrasah &amp; Alamat mengikuti data pada tab <em>Pengaturan</em>. Footer otomatis menampilkan format: <code class="font-mono bg-white px-1 rounded">[Kelas]. [NAMA]_[NISN]</code>.
+                    </div>
+                </div>
+
+                <!-- TAB 2: NILAI MAPEL -->
+                <div id="content-nilai" class="tab-content hidden space-y-3">
+                    <div class="flex items-center justify-between bg-slate-100 p-2.5 rounded-lg">
+                        <span class="text-xs font-semibold text-slate-700">Total Nilai Akhir Otomatis:</span>
+                        <span id="editor-total-nilai" class="text-base font-bold text-emerald-700">1120</span>
+                    </div>
+                    <div class="text-[11px] text-slate-500 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5">
+                        Keterangan capaian kompetensi otomatis menyesuaikan <strong>KKM</strong> (diatur di tab Pengaturan).
+                    </div>
+                    <div id="mapel-editor-list" class="space-y-3">
+                        <!-- Dynamically rendered by JS -->
+                    </div>
+                </div>
+
+                <!-- TAB 3: HALAMAN 2 & TANDA TANGAN -->
+                <div id="content-nonakademik" class="tab-content hidden space-y-5">
+                    <!-- Ekstrakurikuler -->
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600">Ekstrakurikuler</h3>
+                            <button onclick="addEkskul()" class="text-[11px] text-emerald-700 font-semibold hover:underline">+ Tambah Baris</button>
+                        </div>
+                        <div id="ekskul-editor-list" class="space-y-2"></div>
+                    </div>
+
+                    <!-- Prestasi -->
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600">Prestasi</h3>
+                            <button onclick="addPrestasi()" class="text-[11px] text-emerald-700 font-semibold hover:underline">+ Tambah Baris</button>
+                        </div>
+                        <div id="prestasi-editor-list" class="space-y-2"></div>
+                    </div>
+
+                    <!-- Ketidakhadiran -->
+                    <div>
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">Ketidakhadiran (Hari)</h3>
+                        <div class="grid grid-cols-3 gap-2">
+                            <div>
+                                <label class="block text-[11px] text-slate-500 mb-1">Sakit</label>
+                                <input type="number" min="0" id="in-sakit" oninput="updateAbsen('sakit', this.value)" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-center font-semibold">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-slate-500 mb-1">Izin</label>
+                                <input type="number" min="0" id="in-izin" oninput="updateAbsen('izin', this.value)" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-center font-semibold">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] text-slate-500 mb-1">Alpa</label>
+                                <input type="number" min="0" id="in-alpa" oninput="updateAbsen('alpa', this.value)" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-center font-semibold">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Catatan Wali Kelas -->
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Catatan Wali Kelas</label>
+                        <textarea id="in-catatan" rows="3" oninput="updateStudentField('catatanWali', this.value)" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none text-xs"></textarea>
+                    </div>
+
+                    <!-- Tanggapan Orang Tua -->
+                    <div>
+                        <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Tanggapan Orang Tua/Wali (Opsional)</label>
+                        <textarea id="in-tanggapan" rows="2" placeholder="Kosongkan agar menjadi kotak kosong untuk ditulis tangan..." oninput="updateStudentField('tanggapanOrtu', this.value)" class="w-full border border-slate-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-emerald-500 focus:outline-none text-xs"></textarea>
+                    </div>
+                </div>
+
+                <!-- TAB 4: PENGATURAN MADRASAH & CETAK -->
+                <div id="content-pengaturan" class="tab-content hidden space-y-4">
+                    <!-- Pengaturan KKM -->
+                    <div class="space-y-2 p-3 bg-amber-50/80 border border-amber-200 rounded-lg">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-amber-900 border-b border-amber-200 pb-1">KKM &amp; Predikat Capaian Kompetensi</h3>
+                        <div class="flex items-center justify-between gap-3">
+                            <label class="text-xs font-semibold text-slate-700" for="set-kkm">Nilai KKM (Batas Ketuntasan)</label>
+                            <input type="number" min="0" max="100" id="set-kkm" oninput="updateKKM(this.value)" class="w-20 border border-amber-300 rounded-lg px-2.5 py-1.5 text-center font-bold text-sm bg-white focus:ring-2 focus:ring-amber-500 focus:outline-none">
+                        </div>
+                        <ul class="text-[11px] text-amber-900/90 space-y-0.5 list-disc list-inside pt-1">
+                            <li>&lt; KKM : kurang baik</li>
+                            <li>KKM s.d. &lt; 80 : cukup</li>
+                            <li>80 s.d. &lt; 90 : baik</li>
+                            <li>&ge; 90 : sangat baik</li>
+                        </ul>
+                    </div>
+
+                    <!-- Tambah & Hapus Mata Pelajaran -->
+                    <div class="space-y-2.5 p-3 bg-emerald-50/70 border border-emerald-200 rounded-lg">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-emerald-900 border-b border-emerald-200 pb-1">Kelola Mata Pelajaran (Tambah &amp; Hapus)</h3>
+                        <div class="grid grid-cols-3 gap-2">
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">No Urut</label>
+                                <input type="number" min="1" id="new-mapel-no" value="11" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs bg-white">
+                            </div>
+                            <div class="col-span-2">
+                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Kelompok (Opsional)</label>
+                                <input type="text" id="new-mapel-group" placeholder="Misal: Muatan Lokal" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-4 gap-2">
+                            <div class="col-span-3">
+                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Nama Mata Pelajaran</label>
+                                <input type="text" id="new-mapel-name" placeholder="Contoh: Tahfidz / TIK" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Nilai</label>
+                                <input type="number" min="0" max="100" id="new-mapel-score" value="85" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 text-xs bg-white text-center font-semibold">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Capaian Kompetensi</label>
+                            <input type="text" id="new-mapel-desc" placeholder="Kosongkan untuk otomatis sesuai KKM..." class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white">
+                        </div>
+                        <button type="button" onclick="addMapel()" class="w-full bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold py-2 rounded-lg cursor-pointer">
+                            + Tambah Mata Pelajaran
+                        </button>
+
+                        <div class="pt-2">
+                            <div class="text-[11px] font-semibold text-slate-600 mb-1.5">Daftar Mapel Aktif (Klik Hapus untuk menghapus):</div>
+                            <div id="manage-mapel-list" class="max-h-48 overflow-y-auto space-y-1.5 pr-1"></div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 border-b pb-1">Identitas Kop Madrasah</h3>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Instansi (Baris 1 Kop)</label>
+                            <input type="text" id="set-kementerian" oninput="updateSetting('kementerian', this.value)" class="w-full border border-slate-300 rounded-lg px-3 py-1.5">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Madrasah</label>
+                            <input type="text" id="set-madrasah" oninput="updateSetting('madrasah', this.value)" class="w-full border border-slate-300 rounded-lg px-3 py-1.5">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Alamat Jalan</label>
+                            <input type="text" id="set-alamat" oninput="updateSetting('alamat', this.value)" class="w-full border border-slate-300 rounded-lg px-3 py-1.5">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Kecamatan / Kabupaten - Provinsi</label>
+                            <input type="text" id="set-daerah" oninput="updateSetting('daerah', this.value)" class="w-full border border-slate-300 rounded-lg px-3 py-1.5">
+                        </div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 border-b pb-1">Logo Kemenag</h3>
+                        <div class="flex items-center gap-3">
+                            <div id="setting-logo-preview" class="w-14 h-14 border rounded-lg p-1 bg-slate-50 flex items-center justify-center shrink-0"></div>
+                            <div class="flex-1 space-y-1.5">
+                                <input type="file" id="logo-upload" accept="image/*" onchange="handleLogoUpload(event)" class="block w-full text-[11px] text-slate-500 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100">
+                                <button onclick="resetLogo()" class="text-[11px] text-rose-600 hover:underline font-medium">Gunakan Logo Default (SVG Kemenag)</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 border-b pb-1">Tanda Tangan &amp; Tanggal Raport</h3>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Kota TTD</label>
+                                <input type="text" id="set-kota" oninput="updateSetting('kota', this.value)" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal Raport</label>
+                                <input type="text" id="set-tanggal" oninput="updateSetting('tanggal', this.value)" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Wali Kelas</label>
+                                <input type="text" id="set-wali" oninput="updateSetting('waliKelas', this.value)" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">NIP Wali Kelas</label>
+                                <input type="text" id="set-wali-nip" oninput="updateSetting('waliNip', this.value)" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Kepala Madrasah</label>
+                                <input type="text" id="set-kepala" oninput="updateSetting('kepalaMadrasah', this.value)" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">NIP Kepala Madrasah</label>
+                                <input type="text" id="set-kepala-nip" oninput="updateSetting('kepalaNip', this.value)" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 border-b pb-1">Tampilan &amp; Watermark</h3>
+                        <div class="flex items-center justify-between">
+                            <label class="text-xs font-semibold text-slate-700">Tampilkan Watermark Diagonal</label>
+                            <input type="checkbox" id="set-wm-active" onchange="updateSetting('watermarkActive', this.checked)" class="w-4 h-4 accent-emerald-600">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Teks Watermark</label>
+                            <input type="text" id="set-wm-text" oninput="updateSetting('watermarkText', this.value)" class="w-full border border-slate-300 rounded-lg px-3 py-1.5">
+                        </div>
+                        <div class="grid grid-cols-2 gap-2">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Jenis Huruf (Font)</label>
+                                <select id="set-font" onchange="updateSetting('fontFamily', this.value)" class="w-full border border-slate-300 rounded-lg px-2 py-1.5 bg-white">
+                                    <option value="'Times New Roman', Times, serif">Times New Roman (Resmi)</option>
+                                    <option value="Arial, Helvetica, sans-serif">Arial (Modern)</option>
+                                    <option value="Calibri, sans-serif">Calibri</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 mb-1">Margin Kertas (mm)</label>
+                                <input type="number" min="8" max="25" id="set-margin" oninput="updateSetting('printMargin', Number(this.value))" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-2 pt-2 border-t">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Cadangkan &amp; Pulihkan Data (JSON)</h3>
+                        <div class="flex gap-2">
+                            <button onclick="exportData()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold py-2 rounded-lg">Ekspor JSON</button>
+                            <label class="flex-1 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold py-2 rounded-lg text-center cursor-pointer">
+                                Impor JSON
+                                <input type="file" accept=".json" onchange="importData(event)" class="hidden">
+                            </label>
+                        </div>
+                        <button onclick="resetAllData()" class="w-full text-[11px] text-rose-600 hover:underline pt-1">Reset ke Data Awal (Fathan Mubina Irawan)</button>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- RIGHT PANEL: Live A4 Print Preview -->
+        <section id="preview-panel" class="preview-wrapper flex-1 bg-slate-300/70 overflow-auto p-4 sm:p-8 flex justify-center items-start hidden lg:flex">
+            <div id="preview-scale-container" class="preview-scale-container origin-top transition-transform duration-150">
+                
+                <!-- ==================== HALAMAN 1 ==================== -->
+                <div class="a4-page" id="page-1">
+                    <div class="watermark-layer" id="watermark-1"></div>
+                    <div class="watermark-logo-center" id="watermark-logo-1"></div>
+                    
+                    <div class="raport-content">
+                        <!-- Kop Surat -->
+                        <div class="flex items-center gap-3">
+                            <div class="w-[74px] h-[74px] shrink-0 flex items-center justify-center" id="p1-logo"></div>
+                            <div class="flex-1 text-center pr-6">
+                                <div id="p1-kementerian" class="font-bold text-[15px] leading-snug tracking-wide uppercase"></div>
+                                <div id="p1-madrasah" class="font-bold text-[16px] leading-snug tracking-wide uppercase"></div>
+                                <div id="p1-alamat" class="text-[11.5px] leading-tight mt-0.5"></div>
+                                <div id="p1-daerah" class="text-[11.5px] leading-tight"></div>
+                            </div>
+                        </div>
+                        <div class="kop-divider"></div>
+
+                        <!-- Identitas Siswa 2 Kolom -->
+                        <div class="grid grid-cols-12 gap-x-4 text-[11.5px] leading-[1.45] mb-3 mt-1">
+                            <div class="col-span-7">
+                                <table class="w-full border-collapse">
+                                    <tr><td class="w-[82px] py-0.5">NAMA</td><td class="w-2">:</td><td class="font-bold uppercase" id="p1-nama"></td></tr>
+                                    <tr><td class="py-0.5">NIS/NISN</td><td>:</td><td id="p1-nis-nisn"></td></tr>
+                                    <tr><td class="py-0.5">Madrasah</td><td>:</td><td class="uppercase" id="p1-id-madrasah"></td></tr>
+                                    <tr><td class="py-0.5">Alamat</td><td>:</td><td id="p1-id-alamat"></td></tr>
+                                </table>
+                            </div>
+                            <div class="col-span-5">
+                                <table class="w-full border-collapse">
+                                    <tr><td class="w-[88px] py-0.5">Kelas</td><td class="w-2">:</td><td id="p1-kelas"></td></tr>
+                                    <tr><td class="py-0.5">Fase</td><td>:</td><td id="p1-fase"></td></tr>
+                                    <tr><td class="py-0.5">Semester</td><td>:</td><td id="p1-semester"></td></tr>
+                                    <tr><td class="py-0.5">Tahun Ajaran</td><td>:</td><td id="p1-tahun"></td></tr>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Judul Tengah -->
+                        <div class="text-center font-bold text-[13.5px] tracking-wide mb-2.5 mt-2">CAPAIAN HASIL BELAJAR</div>
+
+                        <!-- Tabel Nilai -->
+                        <table class="raport-table text-[11px] leading-[1.35]">
+                            <thead>
+                                <tr>
+                                    <th class="w-[28px]">No</th>
+                                    <th class="w-[205px]">Mata Pelajaran</th>
+                                    <th class="w-[62px]">Nilai Akhir</th>
+                                    <th>Capaian Kompetensi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="p1-nilai-tbody">
+                                <!-- Rendered dynamically -->
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="2" class="font-bold text-center py-1.5">Jumlah</td>
+                                    <td class="font-bold text-center py-1.5" id="p1-total-nilai"></td>
+                                    <td></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+
+                    <!-- Footer Halaman 1 -->
+                    <div class="relative z-10 flex justify-between items-center text-[10.5px] pt-2 border-t border-transparent mt-2">
+                        <div id="p1-footer-left" class="font-normal"></div>
+                        <div class="font-normal">Halaman 1</div>
+                    </div>
+                </div>
+
+                <!-- ==================== HALAMAN 2 ==================== -->
+                <div class="a4-page" id="page-2">
+                    <div class="watermark-layer" id="watermark-2"></div>
+                    <div class="watermark-logo-center" id="watermark-logo-2"></div>
+
+                    <div class="raport-content">
+                        <!-- Header Kecil Halaman 2 -->
+                        <div class="flex justify-between items-center text-[10.5px] mb-4 pb-1 border-b border-slate-300/70">
+                            <div id="p2-header-left" class="font-semibold"></div>
+                            <div id="p2-header-right" class="text-slate-600 uppercase"></div>
+                        </div>
+
+                        <!-- Ekstrakurikuler -->
+                        <div class="font-bold text-[11.5px] mb-1">Ekstrakurikuler</div>
+                        <table class="raport-table text-[11px] mb-4">
+                            <thead>
+                                <tr>
+                                    <th class="w-[34px]">No</th>
+                                    <th class="w-[210px]">Kegiatan Ekstrakurikuler</th>
+                                    <th class="w-[75px]">Nilai</th>
+                                    <th>Keterangan</th>
+                                </tr>
+                            </thead>
+                            <tbody id="p2-ekskul-tbody"></tbody>
+                        </table>
+
+                        <!-- Prestasi -->
+                        <div class="font-bold text-[11.5px] mb-1">Prestasi</div>
+                        <table class="raport-table text-[11px] mb-4">
+                            <thead>
+                                <tr>
+                                    <th class="w-[34px]">No</th>
+                                    <th class="w-[210px]">Jenis Prestasi</th>
+                                    <th>Keterangan</th>
+                                </tr>
+                            </thead>
+                            <tbody id="p2-prestasi-tbody"></tbody>
+                        </table>
+
+                        <!-- Ketidakhadiran -->
+                        <div class="font-bold text-[11.5px] mb-1">Ketidakhadiran</div>
+                        <table class="raport-table text-[11px] mb-4" style="width: 46%;">
+                            <tbody>
+                                <tr>
+                                    <td class="w-[55%]">Sakit</td>
+                                    <td class="text-center font-medium"><span id="p2-sakit">0</span> Hari</td>
+                                </tr>
+                                <tr>
+                                    <td>Izin</td>
+                                    <td class="text-center font-medium"><span id="p2-izin">0</span> Hari</td>
+                                </tr>
+                                <tr>
+                                    <td>Alpa</td>
+                                    <td class="text-center font-medium"><span id="p2-alpa">0</span> Hari</td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <!-- Catatan Wali Kelas -->
+                        <div class="font-bold text-[11.5px] mb-1">Catatan Wali Kelas</div>
+                        <div id="p2-catatan" class="border border-black p-2.5 min-h-[58px] text-[11px] leading-[1.45] mb-4"></div>
+
+                        <!-- Tanggapan Orang Tua/Wali -->
+                        <div class="font-bold text-[11.5px] mb-1">Tanggapan Orang Tua/Wali</div>
+                        <div id="p2-tanggapan" class="border border-black p-2.5 min-h-[58px] text-[11px] leading-[1.45] mb-8"></div>
+
+                        <!-- Blok Tanda Tangan -->
+                        <div class="text-[11.5px] leading-[1.4] mt-6">
+                            <div class="flex justify-between items-start px-6">
+                                <!-- Kiri: Orang Tua -->
+                                <div class="w-[42%]">
+                                    <div class="mb-16">&nbsp;<br>Orang Tua/Wali</div>
+                                    <div class="font-bold">................................................</div>
+                                </div>
+                                <!-- Kanan: Wali Kelas -->
+                                <div class="w-[44%]">
+                                    <div class="mb-16"><span id="p2-kota-tanggal"></span><br>Wali Kelas</div>
+                                    <div class="font-bold underline" id="p2-wali-nama"></div>
+                                    <div id="p2-wali-nip"></div>
+                                </div>
+                            </div>
+
+                            <!-- Tengah Bawah: Kepala Madrasah -->
+                            <div class="text-center mt-12">
+                                <div class="mb-16">Mengetahui<br>Kepala Madrasah</div>
+                                <div class="font-bold underline" id="p2-kepala-nama"></div>
+                                <div id="p2-kepala-nip"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Footer Halaman 2 -->
+                    <div class="relative z-10 flex justify-between items-center text-[10.5px] pt-2 border-t border-transparent mt-2">
+                        <div id="p2-footer-left" class="font-normal"></div>
+                        <div class="font-normal">Halaman 2</div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // Default High-Precision Vector SVG Logo Kemenag "IKHLAS BERAMAL"
+        const DEFAULT_KEMENAG_SVG = `
+        <svg viewBox="0 0 240 240" class="w-full h-full object-contain" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="120,8 230,90 188,224 52,224 10,90" fill="#006b2d" stroke="#facc15" stroke-width="10" stroke-linejoin="round"/>
+            <polygon points="120,16 221,92 182,217 58,217 19,92" fill="none" stroke="#111827" stroke-width="1.5"/>
+            <polygon points="120,32 125,47 141,47 128,56 133,71 120,62 107,71 112,56 99,47 115,47" fill="#facc15" stroke="#b45309" stroke-width="1"/>
+            <path d="M98,175 Q52,145 55,95 Q62,70 86,58" fill="none" stroke="#84cc16" stroke-width="3.5" stroke-linecap="round"/>
+            <g fill="#f8fafc" stroke="#15803d" stroke-width="1.2">
+                <circle cx="63" cy="148" r="6"/><circle cx="57" cy="130" r="6"/><circle cx="54" cy="112" r="6"/>
+                <circle cx="57" cy="94" r="6"/><circle cx="66" cy="78" r="6"/><circle cx="79" cy="65" r="5.5"/>
+                <circle cx="76" cy="138" r="5.5"/><circle cx="70" cy="120" r="5.5"/><circle cx="69" cy="102" r="5.5"/>
+            </g>
+            <path d="M142,175 Q188,145 185,95 Q178,70 154,58" fill="none" stroke="#facc15" stroke-width="3.5" stroke-linecap="round"/>
+            <g fill="#facc15" stroke="#b45309" stroke-width="0.9">
+                <ellipse cx="176" cy="148" rx="7" ry="3.2" transform="rotate(-30 176 148)"/>
+                <ellipse cx="183" cy="131" rx="7" ry="3.2" transform="rotate(-15 183 131)"/>
+                <ellipse cx="186" cy="113" rx="7" ry="3.2" transform="rotate(5 186 113)"/>
+                <ellipse cx="182" cy="95" rx="7" ry="3.2" transform="rotate(20 182 95)"/>
+                <ellipse cx="173" cy="79" rx="7" ry="3.2" transform="rotate(35 173 79)"/>
+                <ellipse cx="160" cy="66" rx="6.5" ry="3" transform="rotate(45 160 66)"/>
+                <ellipse cx="164" cy="138" rx="6.5" ry="3" transform="rotate(20 164 138)"/>
+                <ellipse cx="170" cy="121" rx="6.5" ry="3" transform="rotate(30 170 121)"/>
+            </g>
+            <path d="M90,174 L150,138 L153,144 L93,180 Z" fill="#f8fafc" stroke="#000" stroke-width="1.2"/>
+            <path d="M150,174 L90,138 L87,144 L147,180 Z" fill="#111827" stroke="#000" stroke-width="1.2"/>
+            <path d="M120,104 Q100,98 82,107 L82,141 Q100,133 120,141 Z" fill="#fbbf24" stroke="#78350f" stroke-width="1.8"/>
+            <path d="M120,104 Q140,98 158,107 L158,141 Q140,133 120,141 Z" fill="#f59e0b" stroke="#78350f" stroke-width="1.8"/>
+            <line x1="90" y1="115" x2="112" y2="113" stroke="#78350f" stroke-width="1.2"/>
+            <line x1="90" y1="123" x2="112" y2="121" stroke="#78350f" stroke-width="1.2"/>
+            <line x1="90" y1="131" x2="112" y2="129" stroke="#78350f" stroke-width="1.2"/>
+            <line x1="128" y1="113" x2="150" y2="115" stroke="#78350f" stroke-width="1.2"/>
+            <line x1="128" y1="121" x2="150" y2="123" stroke="#78350f" stroke-width="1.2"/>
+            <line x1="128" y1="129" x2="150" y2="131" stroke="#78350f" stroke-width="1.2"/>
+            <path d="M40,174 L68,166 Q120,192 172,166 L200,174 L190,196 L172,190 Q120,214 68,190 L50,196 Z" fill="#f8fafc" stroke="#111827" stroke-width="2" stroke-linejoin="round"/>
+            <path id="bannerCurve" d="M65,184 Q120,208 175,184" fill="none"/>
+            <text font-family="Arial, sans-serif" font-weight="900" font-size="14.5" fill="#111827" text-anchor="middle" letter-spacing="0.4">
+                <textPath href="#bannerCurve" startOffset="50%">IKHLAS BERAMAL</textPath>
+            </text>
+        </svg>`;
+
+        const DEFAULT_SETTINGS = {
+            kementerian: "KEMENTERIAN AGAMA REPUBLIK INDONESIA",
+            madrasah: "MIS MIFTAHUL MUBTADIIN",
+            alamat: "Jl. Raya Jagapura No. 105",
+            daerah: "Kecamatan Gegesik, Kabupaten Cirebon - Jawa Barat",
+            kota: "Cirebon",
+            tanggal: "19 Desember 2026",
+            waliKelas: "Lisatul Unajibah, S.Pd.I",
+            waliNip: "",
+            kepalaMadrasah: "Mudatsir, M.Pd",
+            kepalaNip: "-",
+            kkm: 70,
+            watermarkActive: true,
+            watermarkText: "MIS MIFTAHUL MUBTADIIN",
+            fontFamily: "'Times New Roman', Times, serif",
+            printMargin: 14,
+            customLogo: null
+        };
+
+        const DEFAULT_STUDENT = {
+            id: "fathan-3151181164",
+            nama: "FATHAN MUBINA IRAWAN",
+            nis: "111232090101192145",
+            nisn: "3151181164",
+            kelas: "VI",
+            fase: "C",
+            semester: "Ganjil",
+            tahunAjaran: "2026/2027",
+            nilai: [
+                { id: "pai-a", group: "Pendidikan Agama Islam", groupNo: 1, name: "A. Al Qur'an Hadis", score: 89, desc: "Menunjukkan penguasaan yang baik dalam ayat tentang keutamaan memberi" },
+                { id: "pai-b", group: "Pendidikan Agama Islam", groupNo: 1, name: "B. Akidah Akhlak", score: 89, desc: "Menunjukkan penguasaan yang baik dalam kalimat tayyibah istigfar" },
+                { id: "pai-c", group: "Pendidikan Agama Islam", groupNo: 1, name: "C. Fikih", score: 96, desc: "Menunjukkan penguasaan yang sangat baik dalam Menerima ketentuan dan nilai nilai positif makanan yang halal dan Haram." },
+                { id: "pai-d", group: "Pendidikan Agama Islam", groupNo: 1, name: "D. Sejarah Kebudayaan Islam", score: 91, desc: "Menunjukkan penguasaan yang baik dalam maulana malik ibrahim (sunan gresik)" },
+                { id: "barab", group: null, groupNo: 2, name: "Bahasa Arab", score: 59, desc: "Menunjukkan penguasaan yang baik dalam Mengidentifikasi informasi dan bacaan sederhana tentang jam" },
+                { id: "ppkn", group: null, groupNo: 3, name: "Pendidikan Pancasila", score: 94, desc: "Menunjukkan penguasaan yang sangat baik dalam mengamalkan pancasila sebagai pandangan hidup" },
+                { id: "bindo", group: null, groupNo: 4, name: "Bahasa Indonesia", score: 88, desc: "Menunjukkan penguasaan yang baik dalam mengenal teks eksplanasi" },
+                { id: "mtk", group: null, groupNo: 5, name: "Matematika", score: 81, desc: "Menunjukkan penguasaan yang cukup baik dalam Operasi pecahan, desimal dan pecahan campuran" },
+                { id: "ipas", group: null, groupNo: 6, name: "Ilmu Pengetahuan Alam dan Sosial", score: 82, desc: "Menunjukkan penguasaan yang cukup baik dalam Sistem Pencernaan Manusia" },
+                { id: "pjok", group: null, groupNo: 7, name: "Pendidikan Jasmani, Olahraga dan Kesehatan", score: 87, desc: "Menunjukkan penguasaan yang baik dalam Aktivitas Pola Gerak Dasar Lokomotor, Nonlokomotor, dan Manipulatif Melalui Permainan Lapangan" },
+                { id: "sbdp", group: null, groupNo: 8, name: "Seni Budaya dan Prakarya", score: 88, desc: "Menunjukkan penguasaan yang baik dalam mengenal unsur dan prinsip seni rupa pada objek di sekitar kita" },
+                { id: "bing", group: null, groupNo: 9, name: "Bahasa Inggris", score: 88, desc: "Menunjukkan penguasaan yang baik dalam Memorize Vocabulary" },
+                { id: "mulok-a", group: "Muatan Lokal", groupNo: 10, name: "A. B.Cirebon", score: 88, desc: "Menunjukkan penguasaan yang baik dalam kula bangga dados lare indonesia" }
+            ],
+            ekskul: [
+                { kegiatan: "Pramuka", nilai: "Baik", keterangan: "Aktif dalam kegiatan Pramuka" },
+                { kegiatan: "", nilai: "", keterangan: "" }
+            ],
+            prestasi: [
+                { jenis: "", keterangan: "" },
+                { jenis: "", keterangan: "" },
+                { jenis: "", keterangan: "" }
+            ],
+            absen: { sakit: 0, izin: 4, alpa: 0 },
+            catatanWali: "ananda memiliki potensi yang sangat baik. teruslah berusaha belajar lebih giat dan berakhlak mulia. jadilah anak yang membanggakan orang tua serta guru",
+            tanggapanOrtu: ""
+        };
+
+        const STORAGE_KEY = "eraport_mi_miftahul_mubtadiin_v1";
+        let state = {
+            settings: structuredClone(DEFAULT_SETTINGS),
+            students: [structuredClone(DEFAULT_STUDENT)],
+            activeStudentId: DEFAULT_STUDENT.id
+        };
+        let currentZoom = 0.8;
+
+        function getActiveStudent() {
+            return state.students.find(s => s.id === state.activeStudentId) || state.students[0];
+        }
+
+        // Helper Capaian Kompetensi berdasarkan KKM
+        function getPredikatCapaian(score) {
+            const num = Number(score) || 0;
+            const kkm = Number(state.settings.kkm ?? 70);
+            if (num < kkm) return "kurang baik";
+            if (num < 80) return "cukup";
+            if (num < 90) return "baik";
+            return "sangat baik";
+        }
+
+        function formatCapaianByKKM(score, existingDesc) {
+            const predikat = getPredikatCapaian(score);
+            const num = Number(score) || 0;
+            const kkm = Number(state.settings.kkm ?? 70);
+            const raw = (existingDesc || "").trim();
+
+            if (!raw) {
+                return `Menunjukkan penguasaan yang ${predikat} dalam capaian kompetensi tersebut.`;
+            }
+
+            // Jika nilai kurang dari KKM, gunakan kalimat standar sesuai ketentuan
+            if (num < kkm) {
+                const match = raw.match(/dalam\s+(.+)$/i);
+                if (match && match[1].trim().toLowerCase() !== "capaian kompetensi tersebut.") {
+                    return `Menunjukkan penguasaan yang kurang baik dalam ${match[1].trim()}`;
+                }
+                return "Menunjukkan penguasaan yang kurang baik dalam capaian kompetensi tersebut.";
+            }
+
+            // Jika sudah mengikuti pola "Menunjukkan/Menunjukan penguasaan yang ... dalam ...", ganti predikatnya saja
+            const pattern = /^(menunjukk?an\s+penguasaan\s+yang\s+)(sangat baik|cukup baik|kurang baik|baik|cukup)(\s+dalam\s+.*)$/i;
+            if (pattern.test(raw)) {
+                return raw.replace(pattern, `$1${predikat}$3`);
+            }
+
+            return raw;
+        }
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+                const el = document.getElementById("save-status");
+                if (el) {
+                    el.textContent = "Tersimpan otomatis ✓";
+                    setTimeout(() => el.textContent = "Tersimpan otomatis", 1500);
+                }
+            } catch (e) {
+                console.warn("Gagal menyimpan ke localStorage", e);
+            }
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (parsed && parsed.students && parsed.students.length > 0) {
+                        state.settings = { ...DEFAULT_SETTINGS, ...(parsed.settings || {}) };
+                        state.students = parsed.students;
+                        state.activeStudentId = parsed.activeStudentId || parsed.students[0].id;
+                    }
+                }
+            } catch (e) {
+                console.warn("Gagal memuat localStorage", e);
+            }
+        }
+
+        function getLogoHTML() {
+            if (state.settings.customLogo) {
+                return `<img src="${state.settings.customLogo}" alt="Logo" class="w-full h-full object-contain">`;
+            }
+            return DEFAULT_KEMENAG_SVG;
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(el => {
+                el.classList.remove('border-emerald-600', 'text-emerald-700');
+                el.classList.add('border-transparent', 'text-slate-500');
+            });
+            document.getElementById(`content-${tabId}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-${tabId}`);
+            activeBtn.classList.add('border-emerald-600', 'text-emerald-700');
+            activeBtn.classList.remove('border-transparent', 'text-slate-500');
+        }
+
+        function setMobileView(view) {
+            const editor = document.getElementById('editor-panel');
+            const preview = document.getElementById('preview-panel');
+            const btnEd = document.getElementById('btn-view-editor');
+            const btnPr = document.getElementById('btn-view-preview');
+
+            if (view === 'editor') {
+                editor.classList.remove('hidden');
+                preview.classList.add('hidden');
+                btnEd.className = "px-3 py-1.5 rounded-md bg-white text-emerald-900 shadow-sm";
+                btnPr.className = "px-3 py-1.5 rounded-md text-emerald-100 hover:text-white";
+            } else {
+                editor.classList.add('hidden');
+                preview.classList.remove('hidden');
+                btnPr.className = "px-3 py-1.5 rounded-md bg-white text-emerald-900 shadow-sm";
+                btnEd.className = "px-3 py-1.5 rounded-md text-emerald-100 hover:text-white";
+            }
+        }
+
+        function adjustZoom(delta) {
+            currentZoom = Math.min(1.3, Math.max(0.45, Math.round((currentZoom + delta) * 10) / 10));
+            document.getElementById('zoom-label').textContent = Math.round(currentZoom * 100) + '%';
+            document.getElementById('preview-scale-container').style.transform = `scale(${currentZoom})`;
+        }
+
+        // Student CRUD
+        function renderStudentSelect() {
+            const select = document.getElementById('student-select');
+            select.innerHTML = '';
+            state.students.forEach(s => {
+                const opt = document.createElement('option');
+                opt.value = s.id;
+                opt.textContent = `${s.kelas}. ${s.nama || 'Tanpa Nama'}`;
+                if (s.id === state.activeStudentId) opt.selected = true;
+                select.appendChild(opt);
+            });
+        }
+
+        function selectStudent(id) {
+            state.activeStudentId = id;
+            saveState();
+            populateEditor();
+            renderPreview();
+        }
+
+        function addNewStudent() {
+            const template = structuredClone(DEFAULT_STUDENT);
+            template.id = 'siswa-' + Date.now();
+            template.nama = 'SISWA BARU';
+            template.nis = '';
+            template.nisn = '';
+            state.students.push(template);
+            state.activeStudentId = template.id;
+            saveState();
+            renderStudentSelect();
+            populateEditor();
+            renderPreview();
+        }
+
+        function deleteCurrentStudent() {
+            if (state.students.length <= 1) return;
+            state.students = state.students.filter(s => s.id !== state.activeStudentId);
+            state.activeStudentId = state.students[0].id;
+            saveState();
+            renderStudentSelect();
+            populateEditor();
+            renderPreview();
+        }
+
+        // Mapel CRUD (Tambah & Hapus di Pengaturan)
+        function addMapel() {
+            const nameInput = document.getElementById('new-mapel-name');
+            const groupInput = document.getElementById('new-mapel-group');
+            const noInput = document.getElementById('new-mapel-no');
+            const scoreInput = document.getElementById('new-mapel-score');
+            const descInput = document.getElementById('new-mapel-desc');
+
+            const name = nameInput.value.trim();
+            if (!name) {
+                nameInput.focus();
+                return;
+            }
+            const group = groupInput.value.trim() || null;
+            const groupNo = Math.max(1, Number(noInput.value) || 1);
+            const score = Math.min(100, Math.max(0, Number(scoreInput.value) || 0));
+            const rawDesc = descInput.value.trim();
+            const desc = rawDesc ? rawDesc : formatCapaianByKKM(score, "");
+
+            const s = getActiveStudent();
+            s.nilai.push({
+                id: 'mapel-' + Date.now(),
+                group,
+                groupNo,
+                name,
+                score,
+                desc
+            });
+
+            nameInput.value = '';
+            descInput.value = '';
+            noInput.value = groupNo + 1;
+
+            saveState();
+            populateMapelEditors();
+            renderPreview();
+        }
+
+        function deleteMapel(index) {
+            const s = getActiveStudent();
+            if (s.nilai.length <= 1) return;
+            s.nilai.splice(index, 1);
+            saveState();
+            populateMapelEditors();
+            renderPreview();
+        }
+
+        // Field Updaters
+        function updateStudentField(field, value) {
+            const s = getActiveStudent();
+            s[field] = value;
+            saveState();
+            if (field === 'nama' || field === 'kelas') renderStudentSelect();
+            renderPreview();
+        }
+
+        function updateAbsen(field, value) {
+            const s = getActiveStudent();
+            s.absen[field] = Number(value) || 0;
+            saveState();
+            renderPreview();
+        }
+
+        function updateSetting(field, value) {
+            state.settings[field] = value;
+            saveState();
+            renderPreview();
+        }
+
+        function updateKKM(value) {
+            state.settings.kkm = Math.min(100, Math.max(0, Number(value) || 0));
+            // Perbarui keterangan capaian kompetensi di seluruh nilai siswa mengikuti KKM baru
+            state.students.forEach(student => {
+                student.nilai.forEach(m => {
+                    m.desc = formatCapaianByKKM(m.score, m.desc);
+                });
+            });
+            saveState();
+            populateMapelEditors();
+            renderPreview();
+        }
+
+        function updateMapel(index, field, value) {
+            const s = getActiveStudent();
+            if (field === 'score') {
+                const numScore = Number(value) || 0;
+                s.nilai[index][field] = numScore;
+                s.nilai[index].desc = formatCapaianByKKM(numScore, s.nilai[index].desc);
+                const descEl = document.getElementById(`mapel-desc-${index}`);
+                if (descEl) descEl.value = s.nilai[index].desc;
+            } else {
+                s.nilai[index][field] = value;
+            }
+            saveState();
+            updateTotalDisplay();
+            renderPreview();
+        }
+
+        function updateEkskul(index, field, value) {
+            getActiveStudent().ekskul[index][field] = value;
+            saveState();
+            renderPreview();
+        }
+        function addEkskul() {
+            getActiveStudent().ekskul.push({ kegiatan: "", nilai: "", keterangan: "" });
+            saveState();
+            populateNonAkademikEditor();
+            renderPreview();
+        }
+
+        function updatePrestasi(index, field, value) {
+            getActiveStudent().prestasi[index][field] = value;
+            saveState();
+            renderPreview();
+        }
+        function addPrestasi() {
+            getActiveStudent().prestasi.push({ jenis: "", keterangan: "" });
+            saveState();
+            populateNonAkademikEditor();
+            renderPreview();
+        }
+
+        function updateTotalDisplay() {
+            const total = getActiveStudent().nilai.reduce((sum, item) => sum + (Number(item.score) || 0), 0);
+            const edTotal = document.getElementById('editor-total-nilai');
+            if (edTotal) edTotal.textContent = total;
+            const p1Total = document.getElementById('p1-total-nilai');
+            if (p1Total) p1Total.textContent = total;
+        }
+
+        // Logo Upload
+        function handleLogoUpload(e) {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                state.settings.customLogo = evt.target.result;
+                saveState();
+                renderPreview();
+                document.getElementById('setting-logo-preview').innerHTML = getLogoHTML();
+                document.getElementById('header-logo-mini').innerHTML = getLogoHTML();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function resetLogo() {
+            state.settings.customLogo = null;
+            document.getElementById('logo-upload').value = '';
+            saveState();
+            renderPreview();
+            document.getElementById('setting-logo-preview').innerHTML = getLogoHTML();
+            document.getElementById('header-logo-mini').innerHTML = getLogoHTML();
+        }
+
+        function populateMapelEditors() {
+            const s = getActiveStudent();
+
+            // Tab Nilai Mapel
+            const mapelBox = document.getElementById('mapel-editor-list');
+            mapelBox.innerHTML = '';
+            s.nilai.forEach((m, idx) => {
+                const card = document.createElement('div');
+                card.className = 'p-2.5 border border-slate-200 rounded-lg bg-slate-50/70 space-y-1.5';
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-2">
+                        <div class="text-xs font-bold text-slate-800 truncate">${m.group ? `<span class="text-emerald-700">${m.group}:</span> ` : `${m.groupNo}. `}${m.name}</div>
+                        <input type="number" min="0" max="100" value="${m.score}" oninput="updateMapel(${idx}, 'score', this.value)" class="w-16 text-center font-bold text-xs border border-slate-300 rounded px-1.5 py-1 bg-white">
+                    </div>
+                    <textarea id="mapel-desc-${idx}" rows="2" oninput="updateMapel(${idx}, 'desc', this.value)" class="w-full text-[11px] border border-slate-300 rounded px-2 py-1 bg-white focus:outline-none focus:ring-1 focus:ring-emerald-500" placeholder="Capaian kompetensi...">${m.desc}</textarea>
+                `;
+                mapelBox.appendChild(card);
+            });
+
+            // Tab Pengaturan -> Daftar Hapus Mapel
+            const manageBox = document.getElementById('manage-mapel-list');
+            if (manageBox) {
+                manageBox.innerHTML = '';
+                s.nilai.forEach((m, idx) => {
+                    const row = document.createElement('div');
+                    row.className = 'flex items-center justify-between gap-2 bg-white border border-slate-200 rounded px-2.5 py-1.5 text-xs';
+                    row.innerHTML = `
+                        <span class="truncate font-medium text-slate-700">${m.group ? `[${m.group}] ` : `${m.groupNo}. `}${m.name}</span>
+                        <button type="button" onclick="deleteMapel(${idx})" ${s.nilai.length <= 1 ? 'disabled' : ''} class="text-rose-600 hover:bg-rose-50 disabled:opacity-40 font-semibold px-2 py-0.5 rounded border border-rose-200 shrink-0 cursor-pointer">Hapus</button>
+                    `;
+                    manageBox.appendChild(row);
+                });
+            }
+
+            updateTotalDisplay();
+        }
+
+        // Populate Editor Inputs
+        function populateEditor() {
+            const s = getActiveStudent();
+            document.getElementById('in-nama').value = s.nama || '';
+            document.getElementById('in-nis').value = s.nis || '';
+            document.getElementById('in-nisn').value = s.nisn || '';
+            document.getElementById('in-kelas').value = s.kelas || '';
+            document.getElementById('in-fase').value = s.fase || '';
+            document.getElementById('in-semester').value = s.semester || 'Ganjil';
+            document.getElementById('in-tahun').value = s.tahunAjaran || '';
+            document.getElementById('in-sakit').value = s.absen.sakit ?? 0;
+            document.getElementById('in-izin').value = s.absen.izin ?? 0;
+            document.getElementById('in-alpa').value = s.absen.alpa ?? 0;
+            document.getElementById('in-catatan').value = s.catatanWali || '';
+            document.getElementById('in-tanggapan').value = s.tanggapanOrtu || '';
+
+            populateMapelEditors();
+            populateNonAkademikEditor();
+
+            // Settings
+            const st = state.settings;
+            document.getElementById('set-kkm').value = st.kkm ?? 70;
+            document.getElementById('set-kementerian').value = st.kementerian;
+            document.getElementById('set-madrasah').value = st.madrasah;
+            document.getElementById('set-alamat').value = st.alamat;
+            document.getElementById('set-daerah').value = st.daerah;
+            document.getElementById('set-kota').value = st.kota;
+            document.getElementById('set-tanggal').value = st.tanggal;
+            document.getElementById('set-wali').value = st.waliKelas;
+            document.getElementById('set-wali-nip').value = st.waliNip;
+            document.getElementById('set-kepala').value = st.kepalaMadrasah;
+            document.getElementById('set-kepala-nip').value = st.kepalaNip;
+            document.getElementById('set-wm-active').checked = st.watermarkActive;
+            document.getElementById('set-wm-text').value = st.watermarkText;
+            document.getElementById('set-font').value = st.fontFamily;
+            document.getElementById('set-margin').value = st.printMargin;
+            document.getElementById('setting-logo-preview').innerHTML = getLogoHTML();
+            document.getElementById('header-logo-mini').innerHTML = getLogoHTML();
+        }
+
+        function populateNonAkademikEditor() {
+            const s = getActiveStudent();
+            const ekskulBox = document.getElementById('ekskul-editor-list');
+            ekskulBox.innerHTML = '';
+            s.ekskul.forEach((e, i) => {
+                ekskulBox.innerHTML += `
+                    <div class="grid grid-cols-12 gap-1.5">
+                        <input type="text" value="${e.kegiatan}" placeholder="Kegiatan" oninput="updateEkskul(${i}, 'kegiatan', this.value)" class="col-span-4 border border-slate-300 rounded px-2 py-1 text-xs">
+                        <input type="text" value="${e.nilai}" placeholder="Nilai" oninput="updateEkskul(${i}, 'nilai', this.value)" class="col-span-3 border border-slate-300 rounded px-2 py-1 text-xs">
+                        <input type="text" value="${e.keterangan}" placeholder="Keterangan" oninput="updateEkskul(${i}, 'keterangan', this.value)" class="col-span-5 border border-slate-300 rounded px-2 py-1 text-xs">
+                    </div>`;
+            });
+
+            const presBox = document.getElementById('prestasi-editor-list');
+            presBox.innerHTML = '';
+            s.prestasi.forEach((p, i) => {
+                presBox.innerHTML += `
+                    <div class="grid grid-cols-12 gap-1.5">
+                        <input type="text" value="${p.jenis}" placeholder="Jenis Prestasi ${i+1}" oninput="updatePrestasi(${i}, 'jenis', this.value)" class="col-span-5 border border-slate-300 rounded px-2 py-1 text-xs">
+                        <input type="text" value="${p.keterangan}" placeholder="Keterangan" oninput="updatePrestasi(${i}, 'keterangan', this.value)" class="col-span-7 border border-slate-300 rounded px-2 py-1 text-xs">
+                    </div>`;
+            });
+        }
+
+        // Render Diagonal Watermark (dipertahankan)
+        function renderWatermark(containerId) {
+            const el = document.getElementById(containerId);
+            if (!state.settings.watermarkActive || !state.settings.watermarkText) {
+                el.innerHTML = '';
+                return;
+            }
+            const text = state.settings.watermarkText.toUpperCase();
+            let html = '';
+            for (let i = 0; i < 90; i++) {
+                html += `<span class="watermark-text">${text}</span>`;
+            }
+            el.innerHTML = html;
+        }
+
+        // Render Center Kemenag Logo Watermark
+        function renderCenterLogoWatermark() {
+            const logoHtml = getLogoHTML();
+            const wm1 = document.getElementById('watermark-logo-1');
+            const wm2 = document.getElementById('watermark-logo-2');
+            if (wm1) wm1.innerHTML = logoHtml;
+            if (wm2) wm2.innerHTML = logoHtml;
+        }
+
+        // Render A4 Preview
+        function renderPreview() {
+            const s = getActiveStudent();
+            const st = state.settings;
+            const margin = (st.printMargin || 14) + 'mm';
+
+            document.querySelectorAll('.a4-page').forEach(page => {
+                page.style.padding = margin;
+                page.style.fontFamily = st.fontFamily;
+            });
+
+            renderWatermark('watermark-1');
+            renderWatermark('watermark-2');
+            renderCenterLogoWatermark();
+
+            // Kop & Logo
+            document.getElementById('p1-logo').innerHTML = getLogoHTML();
+            document.getElementById('p1-kementerian').textContent = st.kementerian;
+            document.getElementById('p1-madrasah').textContent = st.madrasah;
+            document.getElementById('p1-alamat').textContent = st.alamat;
+            document.getElementById('p1-daerah').textContent = st.daerah;
+
+            // Identitas Halaman 1
+            document.getElementById('p1-nama').textContent = s.nama;
+            document.getElementById('p1-nis-nisn').textContent = `${s.nis}/${s.nisn}`;
+            document.getElementById('p1-id-madrasah').textContent = st.madrasah;
+            document.getElementById('p1-id-alamat').textContent = st.alamat;
+            document.getElementById('p1-kelas').textContent = s.kelas;
+            document.getElementById('p1-fase').textContent = s.fase;
+            document.getElementById('p1-semester').textContent = s.semester;
+            document.getElementById('p1-tahun').textContent = s.tahunAjaran;
+
+            // Tabel Nilai Halaman 1
+            const tbody = document.getElementById('p1-nilai-tbody');
+            tbody.innerHTML = '';
+            let renderedGroups = new Set();
+
+            s.nilai.forEach(item => {
+                const descTampil = formatCapaianByKKM(item.score, item.desc);
+                if (item.group && !renderedGroups.has(item.group)) {
+                    renderedGroups.add(item.group);
+                    tbody.innerHTML += `
+                        <tr>
+                            <td class="text-center font-bold">${item.groupNo}</td>
+                            <td class="font-bold" colspan="3">${item.group}</td>
+                        </tr>`;
+                }
+                if (item.group) {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td></td>
+                            <td class="pl-3">${item.name}</td>
+                            <td class="text-center font-semibold">${item.score}</td>
+                            <td>${descTampil}</td>
+                        </tr>`;
+                } else {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td class="text-center">${item.groupNo}</td>
+                            <td>${item.name}</td>
+                            <td class="text-center font-semibold">${item.score}</td>
+                            <td>${descTampil}</td>
+                        </tr>`;
+                }
+            });
+            updateTotalDisplay();
+
+            // Footer & Header Identitas Kecil
+            const footerId = `${s.kelas}. ${s.nama}_${s.nisn}`;
+            document.getElementById('p1-footer-left').textContent = footerId;
+            document.getElementById('p2-footer-left').textContent = footerId;
+            document.getElementById('p2-header-left').textContent = footerId;
+            document.getElementById('p2-header-right').textContent = st.madrasah;
+
+            // Ekstrakurikuler Halaman 2
+            const ekskulTbody = document.getElementById('p2-ekskul-tbody');
+            ekskulTbody.innerHTML = '';
+            s.ekskul.forEach((e, i) => {
+                ekskulTbody.innerHTML += `
+                    <tr>
+                        <td class="text-center h-[24px]">${i + 1}</td>
+                        <td>${e.kegiatan}</td>
+                        <td class="text-center">${e.nilai}</td>
+                        <td>${e.keterangan}</td>
+                    </tr>`;
+            });
+
+            // Prestasi Halaman 2
+            const presTbody = document.getElementById('p2-prestasi-tbody');
+            presTbody.innerHTML = '';
+            s.prestasi.forEach((p, i) => {
+                presTbody.innerHTML += `
+                    <tr>
+                        <td class="text-center h-[24px]">${i + 1}</td>
+                        <td>${p.jenis}</td>
+                        <td>${p.keterangan}</td>
+                    </tr>`;
+            });
+
+            // Absen, Catatan, Tanggapan
+            document.getElementById('p2-sakit').textContent = s.absen.sakit;
+            document.getElementById('p2-izin').textContent = s.absen.izin;
+            document.getElementById('p2-alpa').textContent = s.absen.alpa;
+            document.getElementById('p2-catatan').textContent = s.catatanWali;
+            document.getElementById('p2-tanggapan').textContent = s.tanggapanOrtu;
+
+            // Tanda Tangan
+            document.getElementById('p2-kota-tanggal').textContent = `${st.kota}, ${st.tanggal}`;
+            document.getElementById('p2-wali-nama').textContent = st.waliKelas;
+            document.getElementById('p2-wali-nip').textContent = st.waliNip ? `NIP. ${st.waliNip}` : 'NIP.';
+            document.getElementById('p2-kepala-nama').textContent = st.kepalaMadrasah;
+            document.getElementById('p2-kepala-nip').textContent = `NIP. ${st.kepalaNip || '-'}`;
+        }
+
+        // Export / Import JSON
+        function exportData() {
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `backup_eraport_mi_${new Date().toISOString().slice(0,10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        function importData(e) {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(evt) {
+                try {
+                    const parsed = JSON.parse(evt.target.result);
+                    if (parsed && parsed.students) {
+                        state = parsed;
+                        saveState();
+                        renderStudentSelect();
+                        populateEditor();
+                        renderPreview();
+                    }
+                } catch (err) {
+                    console.error("Format JSON tidak valid", err);
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function resetAllData() {
+            localStorage.removeItem(STORAGE_KEY);
+            state = {
+                settings: structuredClone(DEFAULT_SETTINGS),
+                students: [structuredClone(DEFAULT_STUDENT)],
+                activeStudentId: DEFAULT_STUDENT.id
+            };
+            renderStudentSelect();
+            populateEditor();
+            renderPreview();
+        }
+
+        // Init App
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            renderStudentSelect();
+            populateEditor();
+            renderPreview();
+            if (window.innerWidth >= 1024 && window.innerWidth < 1440) {
+                currentZoom = 0.72;
+            } else if (window.innerWidth < 1024) {
+                currentZoom = 0.5;
+            } else {
+                currentZoom = 0.85;
+            }
+            document.getElementById('zoom-label').textContent = Math.round(currentZoom * 100) + '%';
+            document.getElementById('preview-scale-container').style.transform = `scale(${currentZoom})`;
+        });
+    </script>
+</body>
+</html>
